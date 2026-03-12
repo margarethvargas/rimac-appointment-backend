@@ -1,0 +1,68 @@
+openapi: 3.0.0
+info:
+  title: Rimac Appointment API
+  description: API simplificada para el agendamiento de citas médicas (PE/CL).
+  version: 1.0.0
+
+tags:
+  - name: appointment
+
+paths:
+  /appointment:
+    post:
+      tags:
+        - appointment
+      summary: Crear cita
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [insuredId, scheduleId, countryISO]
+              properties:
+                insuredId: { type: string, example: "12345" }
+                scheduleId: { type: integer, example: 100 }
+                countryISO: { type: string, example: "PE" }
+      responses:
+        "201":
+          description: Cita en proceso
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  appointmentId: { type: string, format: uuid }
+                  message: { type: string }
+
+  /appointment/{insuredId}:
+    get:
+      tags:
+        - appointment
+      summary: Listar citas por asegurado
+      parameters:
+        - name: insuredId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Lista de citas
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Appointment'
+
+components:
+  schemas:
+    Appointment:
+      type: object
+      properties:
+        appointmentId: { type: string }
+        insuredId: { type: string }
+        scheduleId: { type: integer }
+        countryISO: { type: string }
+        status: { type: string, enum: [pending, completed] }
+        createdAt: { type: string, format: date-time }

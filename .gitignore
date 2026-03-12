@@ -1,0 +1,8 @@
+node_modules/
+.serverless/
+dist/
+.env
+coverage/
+.build
+.serverless
+package-lock.json
